@@ -19,7 +19,7 @@ drei Symbole (seit 3.5 eigene: blau mit gelbem L). Seit 3.6 liegt hier auch `lek
 des Nutzers, mit seinem Passwort verschlüsselt (AES-GCM-256, Schlüssel aus PBKDF2-SHA-256 mit 600 000 Runden); die
 Offline-App holt und entschlüsselt sie. Klartext von Lehrbuchtexten kommt nie hierher (in `.gitignore` ausdrücklich erlaubt). Der Scanner selbst steckt in der claude.ai-Fassung; ohne Claude
 nimmt die Offline-App keine Fotos an. `zeit.html` und der Rechenkern bleiben unverändert hier.
-Stand Offline-App: 3.8 (neu: Formentabellen – Wörterbuchzeile in der Wortkarte antippen; 3.7: Knöpfe der leeren App gehen wieder).
+Stand Offline-App: 3.9 (Schritte übersetzen nicht mehr vorab; 3.8: Formentabellen – Wörterbuchzeile in der Wortkarte antippen).
 
 ## Stand 07.12.2026 (abends): Rechenkern steht, Oberfläche fehlt
 
