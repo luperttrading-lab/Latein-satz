@@ -11,7 +11,7 @@ selbst gesetzten Seiten (`test/setzen.mjs` erzeugt sie, gespeichert werden sie n
 ## Stand 07.12.2026 (abends): Rechenkern steht, Oberfläche fehlt
 
 Der Rechenkern in `kern/` (JavaScript ohne fremde Pakete, läuft in Node und unverändert im Browser) entzerrt ohne
-jeden Handeingriff. Gemessen an elf selbst erzeugten Testfotos mit bekannter Wahrheit und am echten Foto.
+jeden Handeingriff. Gemessen an zwölf selbst erzeugten Testfotos mit bekannter Wahrheit und am echten Foto.
 `index.html` ist noch der leere Platzhalter. Nächster Schritt nach dem Go des Nutzers: die Handy-Oberfläche.
 
 Ergebnisseite mit Bildern (privat, nur für den Nutzer): siehe Abschnitt „Ergebnisseiten“ unten.
@@ -34,7 +34,7 @@ Aufruf: `entzerre(bild, { brennweite })` aus `kern/entzerren.js`; `bild = {w, h,
 | `modell.js` | Lochkamera + Zylinder. Profil über den Neigungswinkel θ(Bogenlänge), 11 Stützstellen, also dehnungsfrei. Sehstrahl-Schnitt per Newton. Levenberg-Marquardt mit Huber-Gewichten. |
 | `anpassen.js` | Ausgleichsrechnung in Stufen: eben → Wölbung grob → fein → mit Rändern und Zeilenabstand. 15 Unbekannte (3 Drehwinkel, Verdrehung Zeile gegen Zylinder, 11 Profilwerte), wahlweise die Brennweite. |
 | `fein.js` | Örtliche Feinkorrektur: Restabweichung der Grundlinien und Ränder als geglättetes Feld (fängt Kegelform, Wellen). |
-| `licht.js` | Papierhelligkeit je Farbkanal als glattes Feld schätzen und herausteilen. Bilder und farbige Kästen sind durch scharfe Kanten vom Papier getrennt und behalten ihre Farbe. |
+| `licht.js` | Papierhelligkeit je Farbkanal als glattes Feld schätzen und herausteilen. Papierwert = dichteste Häufung der schriftfreien Pixel, Felder neben Schrift zählen weniger. Bilder und farbige Kästen sind durch scharfe Kanten vom Papier getrennt und behalten ihre Farbe. |
 | `entzerren.js` | Der ganze Weg, Zuschnitt auf das Blatt, Abtastung des Originals in einem einzigen Schritt (bikubisch). |
 
 Was die Rechnung als Wissen über eine Druckseite benutzt (und wie stark es wirkt, Fehler in Seitenpixeln bei
@@ -54,27 +54,30 @@ als Rand.
 `test/verbiegen.mjs` fotografiert selbst gesetzte Seiten als gewölbtes Blatt und liefert je Kamerapixel die wahre
 Seitenkoordinate. Es ist absichtlich ein anderes Modell als der Löser: Höhenprofil z(x) mit e-Funktion (Buchfalz)
 oder Welle, Kegel über eine Kurve auf der Einheitskugel, schräg gelegter Zylinder, leichte Beulen; vorwärts
-gerechnet über ein Dreiecksnetz. Dazu Lampenlicht mit Farbstich, Schatten, Unschärfe, Rauschen, JPEG.
+gerechnet über ein Dreiecksnetz. Dazu Lampenlicht mit Farbstich, Schatten, Unschärfe, Nachschärfung, Rauschen, JPEG.
 Fehler = Abweichung der entzerrten Seite von der wahren Seite nach bester Ähnlichkeitsabbildung (Verschieben, Drehen,
 ein Maßstab), in Prozent der Seitenbreite.
 
-| Fall | Zeilen | Text: rms | Text: größter | ganzes Blatt: größter | Seitenverhältnis | Papierhelligkeit Foto → Ergebnis |
-|---|---|---|---|---|---|---|
-| buch-einspaltig | 29 | 0,044 % | 0,13 % | 0,51 % | −0,02 % | 168–234 → 231–236 |
-| buch-rechts-steil (Falz rechts, 28° gekippt) | 28 | 0,054 % | 0,20 % | 1,34 % | −0,09 % | 192–233 → 229–236 |
-| kegel-zweispaltig (12 MP) | 89 | 0,035 % | 0,10 % | 0,15 % | −0,03 % | 196–232 → 228–233 |
-| schief-bilder (Bilder, Kasten, 4° schief) | 33 | 0,069 % | 0,18 % | 0,40 % | −0,15 % | 206–233 → 229–235 |
-| welle-flatter (Flattersatz, Beulen) | 22 | 0,075 % | 0,22 % | 0,26 % | −0,05 % | 179–230 → 227–232 |
-| buch-wenig (Gedicht, 11 Zeilen) | 11 | 0,063 % | 0,15 % | 1,23 % | −0,20 % | 210–234 → 230–235 |
-| flach-schraeg (eben, 12 MP) | 85 | 0,045 % | 0,13 % | 0,37 % | −0,08 % | 211–233 → 230–235 |
-| unscharf-verrauscht | 29 | 0,023 % | 0,12 % | 0,58 % | +0,02 % | 197–236 → 228–238 |
-| harter-schatten | 22 | 0,029 % | 0,08 % | 0,19 % | +0,02 % | 159–235 → 229–237 |
-| ohne-fotodaten (Brennweite unbekannt, 1,6-fach) | 35 | 0,050 % | 0,15 % | 0,46 % | −0,02 % | 200–234 → 229–235 |
-| nah-beschnitten (Ausschnitt, Kamera unbekannt) | 23 | 0,284 % | 0,51 % | 0,80 % | −1,60 % | 159–233 → 230–235 |
+| Fall | Zeilen | Text: rms | Text: größter | ganzes Blatt: größter | Seitenverhältnis | Papierhelligkeit Foto → Ergebnis | Zeilenhof |
+|---|---|---|---|---|---|---|---|
+| buch-einspaltig | 29 | 0,044 % | 0,13 % | 0,51 % | −0,02 % | 168–234 → 230–235 | +0,4 % |
+| buch-rechts-steil (Falz rechts, 28° gekippt) | 28 | 0,054 % | 0,20 % | 1,34 % | −0,09 % | 192–233 → 229–234 | +0,3 % |
+| kegel-zweispaltig (12 MP) | 89 | 0,035 % | 0,10 % | 0,15 % | −0,03 % | 196–232 → 228–232 | 0,0 % |
+| schief-bilder (Bilder, Kasten, 4° schief) | 33 | 0,069 % | 0,18 % | 0,40 % | −0,15 % | 206–233 → 229–234 | +0,1 % |
+| welle-flatter (Flattersatz, Beulen) | 22 | 0,075 % | 0,22 % | 0,26 % | −0,05 % | 179–230 → 226–230 | +0,1 % |
+| buch-wenig (Gedicht, 11 Zeilen) | 11 | 0,063 % | 0,15 % | 1,23 % | −0,20 % | 210–234 → 231–235 | 0,0 % |
+| flach-schraeg (eben, 12 MP) | 85 | 0,045 % | 0,13 % | 0,37 % | −0,08 % | 211–233 → 230–234 | 0,0 % |
+| unscharf-verrauscht | 29 | 0,023 % | 0,12 % | 0,58 % | +0,02 % | 197–236 → 228–238 | +0,4 % |
+| nachgeschaerft (Handy schärft nach) | 28 | 0,034 % | 0,11 % | 0,36 % | 0,00 % | 202–235 → 228–238 | −0,7 % |
+| harter-schatten | 22 | 0,029 % | 0,08 % | 0,19 % | +0,02 % | 159–235 → 229–237 | 0,0 % |
+| ohne-fotodaten (Brennweite unbekannt, 1,6-fach) | 35 | 0,050 % | 0,15 % | 0,46 % | −0,02 % | 200–234 → 230–235 | +0,1 % |
+| nah-beschnitten (Ausschnitt, Kamera unbekannt) | 23 | 0,284 % | 0,51 % | 0,80 % | −1,60 % | 159–233 → 229–234 | +0,3 % |
+
+Zeilenhof = Papier zwischen den Zeilen gegen leeres Papier im Ergebnis (0 = gleich hell).
 
 Bei bekannter Kamera liegt der Fehler im Textbereich bei 0,02–0,08 % der Seitenbreite (0,3–0,9 Ausgabepixel), der
 größte bei 0,22 %. Außerhalb des Textes ist die Seite nur fortgesetzt, dort bis 1,3 %. `npm test` bricht ab, wenn
-ein Fall über 0,12 % (beschnitten: 0,4 %) kommt. Rechenzeit in Node: 1–2 s bei 3 MP, 3–4 s bei 12 MP.
+ein Fall über 0,12 % (beschnitten: 0,4 %) kommt oder der Zeilenhof über 1,5 %. Rechenzeit in Node: 1–2 s bei 3 MP, 3–4 s bei 12 MP.
 
 Zusatzprobe (liegt nicht im Repo, weil echter Buchinhalt): das entzerrte echte Foto als flache Seite neu verbogen
 und zurückgerechnet. Buchprofil 0,18 % rms (größter 0,49 %), Kegel 0,05 %, beschnitten ohne Kameradaten 0,39 %.
@@ -87,6 +90,7 @@ und zurückgerechnet. Buchprofil 0,18 % rms (größter 0,49 %), Kegel 0,05 %, be
 | linker Textrand | innerhalb 5 px (doppelter Maßstab) | innerhalb 2 px (eine Zeile 5 px) |
 | Grundlinie, Streuung | 0,8 px (doppelter Maßstab) | 0,1–0,6 px je Zeile |
 | Breite „templ“ (16 Stellen), unabhängige Probe | Streuung 0,9 % | Streuung 0,9–1,2 % (`test/musterwort.mjs`) |
+| Papier im Textblock gegen leeres Papier | nicht gemessen | +1,1 % (Mittel), +0,5 % (Median) |
 
 Die Breitenprobe hat selbst etwa 0,9 % Messrauschen, sie unterscheidet die Varianten nicht mehr.
 
@@ -112,6 +116,11 @@ Die Breitenprobe hat selbst etwa 0,9 % Messrauschen, sie unterscheidet die Varia
   Fließtext, sehr starke Wölbung mit verdecktem Falz, Objektivverzeichnung.
 
 ## Sackgassen und Lehren
+
+- Papierhelligkeit als Maximum je Feld: Handys schärfen nach und hellen das Papier neben den Buchstaben auf. Das
+  Maximum greift genau diese Säume, die Textblöcke kamen 5–7 % zu dunkel heraus (graue Höfe). Die künstlichen Fotos
+  hatten keine Nachschärfung, deshalb fiel es erst am echten Foto auf. Seitdem gibt es den Fall `nachgeschaerft`
+  und die Messgröße Zeilenhof. Lehre: jedes neue echte Foto ansehen, nicht nur die Tabelle.
 
 - Ganze Buchstaben als Messpunkte: bei kleiner Schrift laufen sie zu Wörtern zusammen, dann fehlen Punkte.
   Geholfen hat die Messung in Streifen.

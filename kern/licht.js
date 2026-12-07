@@ -4,6 +4,21 @@
 // über sie hinweg aus dem Papier ringsum fortgesetzt.
 import { extrem, kasten, strecke, flaechen, quantil } from './bild.js';
 
+// dichteste Häufung: Mittel der kürzesten Bereiche, die 40 % der Werte fassen (bei Gleichstand über alle gemittelt)
+function haeufung(werte) {
+  const v = Float32Array.from(werte).sort(), n = v.length, k = Math.max(3, Math.ceil(0.4 * n));
+  if (n <= k) { let s = 0; for (const x of v) s += x; return s / n; }
+  let best = Infinity, summe = 0, zahl = 0, lauf = 0;
+  for (let i = 0; i < k; i++) lauf += v[i];
+  for (let i = 0; ; i++) {
+    const breite = v[i + k - 1] - v[i];
+    if (breite < best) { best = breite; summe = lauf / k; zahl = 1; } else if (breite === best) { summe += lauf / k; zahl++; }
+    if (i + k >= n) break;
+    lauf += v[i + k] - v[i];
+  }
+  return summe / zahl;
+}
+
 /**
  * @param bild   entzerrtes Bild {w,h,data}; Alpha 0 = außerhalb des Fotos
  * @param xhPx   Mittellänge der Schrift im Bild (Pixel)
@@ -22,6 +37,33 @@ export function gleicheLichtAn(bild, xhPx, tinte = [], opt = {}) {
       g[Y * W + X] = m; if (c === 0) gueltig[Y * W + X] = n >= 0.75 * D * D ? 1 : 0;
     }
     zu.push(extrem(extrem(g, W, H, 4, true), W, H, 4, false));
+  }
+  // 1b) Das Maximum liegt zu hoch, wo Schrift steht: Kameras schärfen nach und hellen das Papier direkt neben den
+  //     Buchstaben auf. Der Median der schriftfreien Pixel liegt umgekehrt zu tief (unscharfe Buchstabenränder).
+  //     Als Papierwert zählt deshalb die dichteste Häufung der Pixel, die keine Schrift sind (heller als 88 %
+  //     der Hülle): Mittel des kürzesten Bereichs, der 40 % der Werte fasst. Felder fast ohne Papier bekommen
+  //     kein Gewicht.
+  const mitte = [0, 1, 2].map(() => new Float32Array(W * H)), gewicht = new Float32Array(W * H), sammel = [[], [], []];
+  for (let Y = 0; Y < H; Y++) for (let X = 0; X < W; X++) {
+    const i = Y * W + X, hl = 0.88 * (0.299 * zu[0][i] + 0.587 * zu[1][i] + 0.114 * zu[2][i]);
+    let n = 0; sammel[0].length = sammel[1].length = sammel[2].length = 0;
+    for (let y = Y * D; y < Math.min(h, (Y + 1) * D); y++) for (let x = X * D; x < Math.min(w, (X + 1) * D); x++) {
+      const o = (y * w + x) * 4; if (!data[o + 3]) continue;
+      n++;
+      if (0.299 * data[o] + 0.587 * data[o + 1] + 0.114 * data[o + 2] >= hl) { sammel[0].push(data[o]); sammel[1].push(data[o + 1]); sammel[2].push(data[o + 2]); }
+    }
+    if (n && sammel[0].length >= 0.4 * n) { gewicht[i] = sammel[0].length >= 0.97 * n ? 1 : 0.5; for (let c = 0; c < 3; c++) mitte[c][i] = haeufung(sammel[c]); }
+    else for (let c = 0; c < 3; c++) mitte[c][i] = zu[c][i];
+  }
+  // Felder mit Schrift und ihre direkten Nachbarn liegen im aufgehellten Saum und zählen deshalb weniger als
+  // das Papier zwischen den Zeilen und am Rand. Das Gewicht 0,15 ist ein Mittelweg aus zwei Messungen:
+  // 0,03 trifft die künstlich nachgeschärfte Seite genau, macht am echten Foto den Textblock aber 1,5 % zu hell;
+  // 0,4 trifft das echte Foto, lässt am künstlichen Fall aber 1,6 % Hof.
+  {
+    const schrift = new Float32Array(W * H);
+    for (let i = 0; i < schrift.length; i++) schrift[i] = gueltig[i] && gewicht[i] < 1 ? 1 : 0;
+    const nah = extrem(schrift, W, H, 1, true);
+    for (let i = 0; i < gewicht.length; i++) if (gewicht[i] > 0 && nah[i]) gewicht[i] = opt.schrift ?? 0.15;
   }
   const lum = new Float32Array(W * H);
   for (let i = 0; i < lum.length; i++) lum[i] = Math.log(Math.max(4, 0.299 * zu[0][i] + 0.587 * zu[1][i] + 0.114 * zu[2][i]));
@@ -50,13 +92,15 @@ export function gleicheLichtAn(bild, xhPx, tinte = [], opt = {}) {
   for (let i = 0; i < papier.length; i++) papier[i] = marke[i] === haupt ? 1 : 0;
   // 4) Lichtfeld: Mittel über das Papier, Löcher (Bilder) aus immer weiteren Umgebungen füllen
   const R = Math.max(2, Math.round((opt.glatt || 2) * xhPx / D));
-  const felder = zu.map((z) => {
+  const stuetze = new Float32Array(W * H);
+  for (let i = 0; i < stuetze.length; i++) stuetze[i] = papier[i] * gewicht[i];
+  const felder = mitte.map((z) => {
     const wert = new Float32Array(W * H);
-    for (let i = 0; i < wert.length; i++) wert[i] = papier[i] ? Math.log(Math.max(4, z[i])) : 0;
+    for (let i = 0; i < wert.length; i++) wert[i] = stuetze[i] ? stuetze[i] * Math.log(Math.max(4, z[i])) : 0;
     let erg = new Float32Array(W * H), offen = new Uint8Array(W * H).fill(1), rest = W * H;
     for (let r = R; rest > 0 && r < 4 * Math.max(W, H); r *= 2) {
       // dreimal Kasten ≈ Gauß
-      let zs = wert, ns = papier;
+      let zs = wert, ns = stuetze;
       for (let k = 0; k < 3; k++) { zs = kasten(zs, W, H, Math.max(1, Math.round(r / 2))); ns = kasten(ns, W, H, Math.max(1, Math.round(r / 2))); }
       for (let i = 0; i < erg.length; i++) if (offen[i] && ns[i] > 0.08) { erg[i] = zs[i] / ns[i]; offen[i] = 0; rest--; }
     }

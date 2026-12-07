@@ -241,6 +241,24 @@ export function verbiege(seite, fall) {
       }
     }
   }
+  // Nachschärfen wie in der Handykamera (unscharfe Maske): hellt das Papier direkt neben den Buchstaben auf
+  if (fall.schaerfen) {
+    const { staerke, radius } = fall.schaerfen, rad = Math.max(1, Math.round(radius));
+    let weich = Float32Array.from(acc), tmp = new Float32Array(acc.length);
+    for (let durch = 0; durch < 2; durch++) {
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) for (let c = 0; c < 3; c++) {
+        let s = 0, n = 0;
+        for (let d = -rad; d <= rad; d++) { const xx = x + d; if (xx >= 0 && xx < W) { s += weich[(y * W + xx) * 3 + c]; n++; } }
+        tmp[(y * W + x) * 3 + c] = s / n;
+      }
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) for (let c = 0; c < 3; c++) {
+        let s = 0, n = 0;
+        for (let d = -rad; d <= rad; d++) { const yy = y + d; if (yy >= 0 && yy < H) { s += tmp[(yy * W + x) * 3 + c]; n++; } }
+        weich[(y * W + x) * 3 + c] = s / n;
+      }
+    }
+    for (let i = 0; i < acc.length; i++) acc[i] += staerke * (acc[i] - weich[i]);
+  }
   for (let o = 0; o < W * H; o++) {
     const gauss = () => (rz() + rz() + rz() + rz() - 2) * 1.73;
     aus[o * 4] = acc[o * 3] + rauschen * gauss(); aus[o * 4 + 1] = acc[o * 3 + 1] + rauschen * gauss(); aus[o * 4 + 2] = acc[o * 3 + 2] + rauschen * gauss(); aus[o * 4 + 3] = 255;

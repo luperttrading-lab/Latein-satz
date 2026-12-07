@@ -44,6 +44,11 @@ export const faelle = [
     flaeche: { art: 'buch', tiefe: 0.11, laenge: 0.15, durchhang: 0.03, falz: 'links' },
     kamera: { nick: 15 * grad, gier: -4 * grad, roll: 2 * grad, abstand: 1.3 },
     licht: { ...warm, umgebung: 0.25 } },
+  // Handykamera schärft nach: helle Säume um die Buchstaben (prüft den Lichtausgleich zwischen den Zeilen)
+  { name: 'nachgeschaerft', seite: 'einspaltig', breite: B, hoehe: H, f: F, saat: 12, unschaerfe: 1.0, schaerfen: { staerke: 1.5, radius: 2 },
+    flaeche: { art: 'buch', tiefe: 0.1, laenge: 0.16, durchhang: 0.03, falz: 'links' },
+    kamera: { nick: 14 * grad, gier: -3 * grad, roll: 1 * grad, abstand: 1.3 },
+    licht: { ...warm } },
   // harter Schlagschatten quer über den Text
   { name: 'harter-schatten', seite: 'flatter', breite: B, hoehe: H, f: F, saat: 10,
     flaeche: { art: 'buch', tiefe: 0.08, laenge: 0.18, durchhang: 0.02, falz: 'rechts' },
