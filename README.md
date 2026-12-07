@@ -4,76 +4,144 @@ Die App läuft unter [luperttrading-lab.github.io/Latein-satz](https://luperttra
 (GitHub Pages, Hauptzweig). Der Nutzer hat dieses Repo am 07.12.2026 eigens dafür angelegt; die Probe entstand
 vorher in `fragen-allgemein`.
 
-Stand 07.12.2026: Probe an einer einzigen Seite (Lateinbuch S. 18, Foto 1512 × 2016). Ergebnis und Messwerte:
-[Seite 18 als Scan](https://claude.ai/artifact/LNrsEVvLb4fm4XaXPkVbuB) (privat, nur für den Nutzer sichtbar).
-
 **Dieses Repo ist öffentlich.** Fotos von Buchseiten und daraus gerechnete Bilder sind fremder Inhalt und kommen
 nicht ins Repo, auch nicht als Testdaten. Der Nutzer lädt sein Foto in der Sitzung hoch; Testbilder im Repo nur aus
-selbst gesetzten Seiten.
+selbst gesetzten Seiten (`test/setzen.mjs` erzeugt sie, gespeichert werden sie nicht).
+
+## Stand 07.12.2026 (abends): Rechenkern steht, Oberfläche fehlt
+
+Der Rechenkern in `kern/` (JavaScript ohne fremde Pakete, läuft in Node und unverändert im Browser) entzerrt ohne
+jeden Handeingriff. Gemessen an elf selbst erzeugten Testfotos mit bekannter Wahrheit und am echten Foto.
+`index.html` ist noch der leere Platzhalter. Nächster Schritt nach dem Go des Nutzers: die Handy-Oberfläche.
+
+Ergebnisseite mit Bildern (privat, nur für den Nutzer): siehe Abschnitt „Ergebnisseiten“ unten.
 
 ## Ziel
 
 Handy-App: Foto einer gewölbten Buchseite aufnehmen, heraus kommt die Seite gerade und gleichmäßig ausgeleuchtet.
 Vorgabe des Nutzers (07.12.): Papier- und Druckfarben belassen, Licht nur angleichen, wo es erkennbar vom Licht kommt.
-Kein Weißziehen als Standard.
+Kein Weißziehen als Standard. Die App rechnet im Browser (Fotos bleiben auf dem Gerät).
 
-## Was die Probe macht (`probe/`, Python, nicht aufgeräumt, Pfade fest verdrahtet)
+## Aufbau des Rechenkerns (`kern/`)
 
-Arbeitsordner beim Lauf: ein Ordner mit `dw/seite.jpg` (Foto) und `code/` (die Skripte); `s1`, `s1b`, `s2` laufen aus
-dem Arbeitsordner, alle anderen aus `code/`.
+Aufruf: `entzerre(bild, { brennweite })` aus `kern/entzerren.js`; `bild = {w, h, data}` (RGBA wie `ImageData`),
+`brennweite` in Pixeln, wenn die Fotodaten sie hergeben. Ergebnis: `bild` (fertig), `karte` (Ausgabepixel → Fotopixel),
+`diag` (gefundene Zeilen, Ränder, Blöcke, Zeiten).
 
-1. `s1.py`, `s1b.py` – Grobentzerrung mit dem Paket `page-dewarp` (Zylindermodell: Kameralage, zwei
-   Wölbungsparameter, je Textzeile eine Höhe; hier 545 Unbekannte aus 507 Punkten auf 30 Zeilen). Ausgabe in Farbe,
-   doppelter Maßstab, Fläche nach links und rechts erweitert.
-2. `lines2.py` – Textzeilen messen: Grundlinie je Zeile (Unterkanten der Buchstaben, robust), linker Anfang, x-Höhe.
-3. `s2.py` – Kippung nach hinten: Zeilenindex i = (A·v + B)/(1 + h·v) aus einem Block mit gleichem Zeilenabstand,
-   linker Rand senkrecht, glatte Feinkorrektur der Grundlinien. Die Kippung ist aus waagerechten Zeilen allein nicht
-   bestimmbar, deshalb die Zusatzannahme „gleicher Zeilenabstand im Block“.
-4. `s3.py` (zweimal) – örtliche Feinkorrektur: gemessene Restabweichung der Grundlinien, kerngeglättet.
-   Alle Stufen werden zu einer einzigen Abtastung des Originals verkettet (kein doppeltes Interpolieren).
-5. `s5.py` – Papierhelligkeit schätzen: Schließen entfernt Text, Polynom 4. Grades je Farbkanal auf der Papiermaske,
-   örtliche Verfeinerung, dunkle Gegenstände (Münze) und Kopfband geschützt.
-6. `s6.py` – Ausgabe „Weiß“ (Papier auf Reinweiß). `s7.py` – Ausgabe „Papierfarbe“ (nur Licht angeglichen).
-7. `check.py`, `templ.py` – Nachmessung; `templ.py` ist die unabhängige Probe (Breite des Wortteils „templ“ an
-   16 Stellen), sie geht nicht in die Korrektur ein.
+| Datei | Aufgabe |
+|---|---|
+| `zeilen.js` | Tinte vom Papier trennen, Flächen zu Zeilen ketten, je Zeile Grundlinie, Mittellänge (x-Höhe), Anfang, Ende. Flächen werden in Streifen gemessen, so zählen auch zusammengelaufene Wörter (kleine, unscharfe Schrift). Buchstabengröße wird örtlich geschätzt. |
+| `modell.js` | Lochkamera + Zylinder. Profil über den Neigungswinkel θ(Bogenlänge), 11 Stützstellen, also dehnungsfrei. Sehstrahl-Schnitt per Newton. Levenberg-Marquardt mit Huber-Gewichten. |
+| `anpassen.js` | Ausgleichsrechnung in Stufen: eben → Wölbung grob → fein → mit Rändern und Zeilenabstand. 15 Unbekannte (3 Drehwinkel, Verdrehung Zeile gegen Zylinder, 11 Profilwerte), wahlweise die Brennweite. |
+| `fein.js` | Örtliche Feinkorrektur: Restabweichung der Grundlinien und Ränder als geglättetes Feld (fängt Kegelform, Wellen). |
+| `licht.js` | Papierhelligkeit je Farbkanal als glattes Feld schätzen und herausteilen. Bilder und farbige Kästen sind durch scharfe Kanten vom Papier getrennt und behalten ihre Farbe. |
+| `entzerren.js` | Der ganze Weg, Zuschnitt auf das Blatt, Abtastung des Originals in einem einzigen Schritt (bikubisch). |
 
-## Gemessen (Ausgabebild, doppelter Maßstab)
+Was die Rechnung als Wissen über eine Druckseite benutzt (und wie stark es wirkt, Fehler in Seitenpixeln bei
+1600 px Seitenbreite, Fall `buch-einspaltig`):
 
-| Merkmal | nach Stufe 1 | Ergebnis |
+1. Grundlinien sind gerade und waagerecht. 2. Die Mittellänge ist in einer Schrift überall gleich groß (gibt die
+   Kippung nach hinten). Nur mit 1 und 2: Fehler 3,5 px.
+3. Zeilenanfänge (im Blocksatz auch Zeilenenden) einer Spalte stehen senkrecht übereinander. 4. In einem Absatz ist
+   der Zeilenabstand gleich. Mit 3 und 4: Fehler 0,4 px.
+
+3 und 4 gelten nicht überall, deshalb werden sie erst nach einer ersten Lösung gesucht (Ränder per Mehrheits-Gerade,
+Blöcke als Läufe gleichen Abstands) und robust gewichtet. Zeilen, die am Fotorand abgeschnitten sind, zählen nicht
+als Rand.
+
+## Messung gegen bekannte Wahrheit (`node test/setzen.mjs`, dann `npm test`)
+
+`test/verbiegen.mjs` fotografiert selbst gesetzte Seiten als gewölbtes Blatt und liefert je Kamerapixel die wahre
+Seitenkoordinate. Es ist absichtlich ein anderes Modell als der Löser: Höhenprofil z(x) mit e-Funktion (Buchfalz)
+oder Welle, Kegel über eine Kurve auf der Einheitskugel, schräg gelegter Zylinder, leichte Beulen; vorwärts
+gerechnet über ein Dreiecksnetz. Dazu Lampenlicht mit Farbstich, Schatten, Unschärfe, Rauschen, JPEG.
+Fehler = Abweichung der entzerrten Seite von der wahren Seite nach bester Ähnlichkeitsabbildung (Verschieben, Drehen,
+ein Maßstab), in Prozent der Seitenbreite.
+
+| Fall | Zeilen | Text: rms | Text: größter | ganzes Blatt: größter | Seitenverhältnis | Papierhelligkeit Foto → Ergebnis |
+|---|---|---|---|---|---|---|
+| buch-einspaltig | 29 | 0,044 % | 0,13 % | 0,51 % | −0,02 % | 168–234 → 231–236 |
+| buch-rechts-steil (Falz rechts, 28° gekippt) | 28 | 0,054 % | 0,20 % | 1,34 % | −0,09 % | 192–233 → 229–236 |
+| kegel-zweispaltig (12 MP) | 89 | 0,035 % | 0,10 % | 0,15 % | −0,03 % | 196–232 → 228–233 |
+| schief-bilder (Bilder, Kasten, 4° schief) | 33 | 0,069 % | 0,18 % | 0,40 % | −0,15 % | 206–233 → 229–235 |
+| welle-flatter (Flattersatz, Beulen) | 22 | 0,075 % | 0,22 % | 0,26 % | −0,05 % | 179–230 → 227–232 |
+| buch-wenig (Gedicht, 11 Zeilen) | 11 | 0,063 % | 0,15 % | 1,23 % | −0,20 % | 210–234 → 230–235 |
+| flach-schraeg (eben, 12 MP) | 85 | 0,045 % | 0,13 % | 0,37 % | −0,08 % | 211–233 → 230–235 |
+| unscharf-verrauscht | 29 | 0,023 % | 0,12 % | 0,58 % | +0,02 % | 197–236 → 228–238 |
+| harter-schatten | 22 | 0,029 % | 0,08 % | 0,19 % | +0,02 % | 159–235 → 229–237 |
+| ohne-fotodaten (Brennweite unbekannt, 1,6-fach) | 35 | 0,050 % | 0,15 % | 0,46 % | −0,02 % | 200–234 → 229–235 |
+| nah-beschnitten (Ausschnitt, Kamera unbekannt) | 23 | 0,284 % | 0,51 % | 0,80 % | −1,60 % | 159–233 → 230–235 |
+
+Bei bekannter Kamera liegt der Fehler im Textbereich bei 0,02–0,08 % der Seitenbreite (0,3–0,9 Ausgabepixel), der
+größte bei 0,22 %. Außerhalb des Textes ist die Seite nur fortgesetzt, dort bis 1,3 %. `npm test` bricht ab, wenn
+ein Fall über 0,12 % (beschnitten: 0,4 %) kommt. Rechenzeit in Node: 1–2 s bei 3 MP, 3–4 s bei 12 MP.
+
+Zusatzprobe (liegt nicht im Repo, weil echter Buchinhalt): das entzerrte echte Foto als flache Seite neu verbogen
+und zurückgerechnet. Buchprofil 0,18 % rms (größter 0,49 %), Kegel 0,05 %, beschnitten ohne Kameradaten 0,39 %.
+
+### Das echte Foto (Lateinbuch S. 18, hochgeladen als 1369 × 1375 ohne Brennweite)
+
+| Merkmal | Probe von Hand (README alt) | Rechenkern ohne Handeingriff |
 |---|---|---|
-| Zeilenabstand lateinischer Block (18 Zeilen) | 91,9 bis 104,5 px | 97,9 px ± 0,5 |
-| linker Textrand (30 Zeilen) | wandert um 52 px | innerhalb 5 px |
-| Grundlinie, Streuung der Unterkanten | Bauch bis 7 px | 0,8 px |
-| Breite „templ“ (16 Stellen) | Trend 6 % | Streuung 0,9 % |
-| Papierhelligkeit (Ausgabe Papierfarbe) | 79 bis 220 | 205,0 bis 205,7 |
+| Zeilenabstand lateinischer Block (18 Zeilen) | 97,9 px ± 0,5 bei doppeltem Maßstab | 48,8 px, einzelne Abstände 48,4–49,3 |
+| linker Textrand | innerhalb 5 px (doppelter Maßstab) | innerhalb 2 px (eine Zeile 5 px) |
+| Grundlinie, Streuung | 0,8 px (doppelter Maßstab) | 0,1–0,6 px je Zeile |
+| Breite „templ“ (16 Stellen), unabhängige Probe | Streuung 0,9 % | Streuung 0,9–1,2 % (`test/musterwort.mjs`) |
 
-## Von Hand eingestellt – das muss eine App selbst finden
+Die Breitenprobe hat selbst etwa 0,9 % Messrauschen, sie unterscheidet die Varianten nicht mehr.
 
-- Zuschnitt (`s5.py`: 600 3500 440 4030) und die weggelassene angeschnittene Zeile (600 2430 3982).
-- Welche Zeilen einen Block bilden (`blocks` in `s2.py`, `s3.py`).
-- Spaltenbereiche für die Zeilenmessung und die Grenze neben der Münze (`check.py`, `lines2.py`).
-- Rahmen des Musterworts in `templ.py`.
+## Grenzen, die gemessen sind
+
+- **Beschnittene Fotos und Fotos ohne Fotodaten.** Die Brennweite schätzt der Kern selbst, wenn die Seite sie
+  festlegt (senkrechter Rand plus zweiter Rand oder Block von mindestens 10 Zeilen): `ohne-fotodaten` trifft sie auf
+  1 %. Die Bildmitte des ursprünglichen Fotos lässt sich nicht schätzen. Folge beim Ausschnitt: Seitenverhältnis
+  1,6–2 % falsch, Fehler 0,3–0,4 % statt 0,05 %. Sichtbar ist das nicht, messbar schon. Abhilfe: das unbeschnittene
+  Foto nehmen. Am echten Foto spricht die Rechnung selbst dafür, dass es der obere Teil eines 1512 × 2016-Fotos ist:
+  mit Brennweite 1492 und Bildmitte (684, 1008) fallen die Restkosten von 1489 auf 452.
+- **Falsche Brennweite** (±20–25 %) kostet 0,3–0,75 % Fehler und bis 3 % Seitenverhältnis. Deshalb in der App die
+  Brennweite aus den Fotodaten lesen (EXIF `FocalLengthIn35mmFilm`: f = F35 / 43,27 × Bilddiagonale in Pixeln; nur
+  verwenden, wenn das Bild noch 4:3 ist, sonst gilt die Kamera als unbekannt).
+- **Kleine Schrift braucht Auflösung.** Zweispaltige Seite mit 30-px-Schrift: bei 3 MP reicht es nicht (Mittellänge
+  8 px), bei 12 MP problemlos. Der Zeilenfinder arbeitet mit höchstens 2000 px langer Kante.
+- **Harte Schlagschatten** werden gemildert, ein schwacher Ring bleibt. Ist die Schattenkante scharf wie eine
+  Bildkante, bleibt der Schatten stehen (das Lichtfeld überspringt scharfe Kanten absichtlich).
+- **Zuschnitt.** Vorgabe ist Text plus 8 Zeilenhöhen, eingezogen auf das Foto und auf das Blatt (Tisch weg). Bei
+  wenig Text ist das nicht die ganze Seite, ein Kopfband ganz am Blattrand über Tisch kann wegfallen. Die Oberfläche
+  braucht deshalb einen Regler oder Griffe für den Zuschnitt.
+- **Nicht getestet:** Doppelseite (Nachbarseite mit Text im Bild), Handschrift, Tabellen, Formelsatz, Seiten ohne
+  Fließtext, sehr starke Wölbung mit verdecktem Falz, Objektivverzeichnung.
 
 ## Sackgassen und Lehren
 
-- `page-dewarp` allein reicht nicht: Kippung bleibt (Zeilenabstand wächst um 14 %), Ränder laufen schräg; die
-  Lösung streut von Lauf zu Lauf (Seitenbreite 1,30 gegen 1,50).
-- Papiermaske nur über ein glattes Polynom: schattige Ecken fallen heraus. Maske frei wachsen lassen: sie läuft in
-  die Münze. Geholfen hat, dunkle Gegenstände vorab festzuhalten.
-- Fünf Nachbesserungsrunden gingen ins Weißziehen. Mit der Vorgabe „Papierfarbe belassen“ ist dieser Teil unkritisch.
-- Seitenverhältnis ohne Brennweite auf etwa 2 % unsicher; in der App die Brennweite aus den Fotodaten nehmen.
+- Ganze Buchstaben als Messpunkte: bei kleiner Schrift laufen sie zu Wörtern zusammen, dann fehlen Punkte.
+  Geholfen hat die Messung in Streifen.
+- Ein fester Maßstab für die Buchstabengröße: bei schräger Sicht fällt die ferne, kleinere Schrift heraus.
+  Geholfen hat der örtliche Maßstab.
+- Bildmitte mitschätzen (`hauptpunktFrei`): bei ebener Seite grundsätzlich unbestimmt, im Test bis 7,8 % Fehler.
+- Brennweite immer mitschätzen, auch ohne Ränder: `buch-rechts-steil` läuft auf die doppelte Brennweite und 6 %
+  Fehler. Deshalb nur, wenn Ränder und Zeilenabstand sie festlegen.
+- Zeilen, die am Fotorand enden, als rechten Textrand nehmen: täuscht einen senkrechten Rand vor, Lösung kippt.
+- Aus der Probe: `page-dewarp` allein reicht nicht (Kippung bleibt, Lösung streut). Papiermaske über ein glattes
+  Polynom verliert schattige Ecken, frei wachsend läuft sie in dunkle Gegenstände. Fünf Runden gingen ins
+  Weißziehen; mit „Papierfarbe belassen“ entfällt das.
 
-## Plan für die App
+## Plan
 
-1. Rechenkern ohne Handeingriff. Empfehlung: gleich in JavaScript (läuft in Node zum Testen und unverändert im
-   Browser), eigenes Zylindermodell mit Ausgleichsrechnung statt `page-dewarp`.
-2. Prüfen mit selbst erzeugten Testfällen, weil nur ein echtes Foto vorliegt: die geglättete Seite und frei
-   gesetzte Seiten (zwei Spalten, Bilder, wenig Text) mit bekannter Wölbung, Kippung und Beleuchtung neu verbiegen
-   und die Rückrechnung gegen die bekannte Wahrheit messen. Die Verbiegung muss aus einem anderen Modell kommen als
-   der Löser (z. B. Kettenlinie oder Spline statt kubischem Profil), sonst bestätigt der Test nur die eigene Annahme.
-3. Erst danach die Handy-Oberfläche in `index.html` (zuerst fürs Handy, Skill „app-update-iphone“ für die
-   Auslieferung). `index.html` ist bisher ein leerer Platzhalter.
-4. Echte Fotos für Unschärfe, Rauschen und Schatten nachziehen, sobald der Nutzer welche hat.
+1. ~~Rechenkern ohne Handeingriff, in JavaScript.~~ erledigt 07.12.
+2. ~~Prüfen mit selbst erzeugten Testfällen aus einem anderen Modell.~~ erledigt 07.12.
+3. Handy-Oberfläche in `index.html`: Foto aufnehmen oder wählen, Brennweite aus den Fotodaten lesen, rechnen
+   (in einem Web Worker, damit die Seite bedienbar bleibt), Ergebnis zeigen, Zuschnitt nachstellen, speichern und
+   teilen. Zuerst fürs Handy, Skill „app-update-iphone“ für die Auslieferung.
+4. Echte Fotos nachziehen, sobald der Nutzer welche hat: Doppelseite, Schatten, Unschärfe. Offene Idee für
+   beschnittene Fotos: Bildmitte nicht frei schätzen, sondern wenige Annahmen durchprobieren und die Restkosten
+   vergleichen.
 
-Entschieden vom Nutzer am 07.12.2026: Die App rechnet im Browser (kostenlos über GitHub Pages, Fotos bleiben auf
-dem Gerät), gebaut wird in einer frischen Sitzung. Es gibt bisher nur ein echtes Foto, deshalb zuerst Schritt 2.
+## Ergebnisseiten
+
+- Rechenkern und Messwerte, 07.12.2026: wird nach dem Veröffentlichen hier eingetragen.
+- Probe von Hand, 07.12.2026: [Seite 18 als Scan](https://claude.ai/artifact/LNrsEVvLb4fm4XaXPkVbuB).
+
+## Die Probe von Hand (`probe/`, Python, nicht aufgeräumt)
+
+Vorläufer vom 07.12.2026 an einer einzigen Seite, mit `page-dewarp` als Grobentzerrung und von Hand gesetzten
+Bereichen (Zuschnitt, Blöcke, Spalten). Nur noch zum Nachschlagen; der Rechenkern ersetzt sie.
