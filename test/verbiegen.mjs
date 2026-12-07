@@ -201,13 +201,20 @@ export function verbiege(seite, fall) {
   const aus = new Uint8ClampedArray(W * H * 4), wp = new Float32Array(W * H).fill(NaN), wq = new Float32Array(W * H).fill(NaN);
   const sd = seite.data, sw = seite.w, sh = seite.h;
   const tisch = fall.tisch || [96, 78, 62];
+  // gewebter Stoff: Reihen kurzer heller Striche mit Lücken; nach der Helligkeitsnormierung sieht das wie Schrift aus
+  const stoff = (x, y) => {
+    const reihe = Math.floor(y / 15), xv = x + (reihe % 2) * 7, feld = Math.floor(xv / 13);
+    const zufall = Math.abs(Math.sin(feld * 12.9898 + reihe * 78.233) * 43758.5453) % 1;
+    const hell = (y % 15) < 8 && (xv % 13) < 9 && zufall > 0.3;
+    return hell ? 1.9 + 0.5 * zufall : 0.75;
+  };
   const rauschen = fall.rauschen ?? 2;
   const acc = new Float32Array(W * H * 3);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     let r = 0, g = 0, b = 0, sp = 0, sq = 0, n = 0;
     for (let v = 0; v < SS; v++) for (let u = 0; u < SS; u++) {
       const o = (y * SS + v) * w2 + x * SS + u, p = bp[o];
-      if (p !== p) { const t = 1 + 0.05 * Math.sin(x * 0.011 + y * 0.004); r += tisch[0] * t; g += tisch[1] * t; b += tisch[2] * t; continue; }
+      if (p !== p) { const t = fall.tischMuster ? stoff(x, y) : 1 + 0.05 * Math.sin(x * 0.011 + y * 0.004); r += tisch[0] * t; g += tisch[1] * t; b += tisch[2] * t; continue; }
       const q = bq[o];
       const fx = Math.min(sw - 1.001, Math.max(0, p * sw - 0.5)), fy = Math.min(sh - 1.001, Math.max(0, q * sw - 0.5));
       const ix = Math.floor(fx), iy = Math.floor(fy), tx = fx - ix, ty = fy - iy, a = (iy * sw + ix) * 4;

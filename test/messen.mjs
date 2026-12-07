@@ -90,6 +90,9 @@ export async function messeFall(fall, opt = {}) {
     if (tinteNah(w[0], w[1], 30, 3)) hellZeilen.push(hellNach[hellNach.length - 1]);
     else if (!tinteNah(w[0], w[1], 72, 8)) hellLeer.push(hellNach[hellNach.length - 1]);
   }
+  // Anteil des Ergebnisbilds, der nicht Seite ist (Tisch oder außerhalb des Fotos): misst den Zuschnitt
+  let ausserhalb = 0, gesamt = 0;
+  for (let Y = 4; Y < k.H; Y += 8) for (let X = 4; X < k.W; X += 8) { karteBei(k, X, Y, p); gesamt++; if (!wahrBei(wahr, p[0], p[1])) ausserhalb++; }
   const spanne = (a) => [quantil(a, 0.02), quantil(a, 0.5), quantil(a, 0.98)];
   const mess = {
     name: fall.name, dauer, zeilen: erg.diag.zeilen, raender: erg.diag.raender.join(' '), bloecke: erg.diag.bloecke.join(' '),
@@ -101,6 +104,7 @@ export async function messeFall(fall, opt = {}) {
     hellVor: spanne(hellVor), hellNach: spanne(hellNach), papierWahr: papier, papierErg: farbe.map(a => quantil(a, 0.5)),
     // Papier zwischen den Zeilen gegen leeres Papier, in Prozent (0 = gleich hell)
     hof: hellZeilen.length > 50 && hellLeer.length > 50 ? 100 * (quantil(hellZeilen, 0.5) / quantil(hellLeer, 0.5) - 1) : NaN,
+    tisch: 100 * ausserhalb / gesamt,
     brennweite: erg.diag.brennweite / fall.f, zeit: erg.diag.zeit,
   };
   if (opt.bilder) {
@@ -114,8 +118,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   if (!existsSync(path.join(hier, 'aus', 'seiten'))) { console.error('Erst die Testseiten setzen: node test/setzen.mjs'); process.exit(1); }
   const nur = process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[2] : null, bilder = process.argv.includes('--bilder');
   const alle = [];
-  console.log('Fall                  Zeilen | Fehler im Textbereich        | ganzes Blatt inkl. Rand | Seiten-  Scherung | Papierhelligkeit 2%..98%  | Zeilen-  | Brennw.  Zeit');
-  console.log('                              | rms %  größter %  rms px  gr. px | rms %  größter %        | verh.             | Foto      → Ergebnis      | hof %    | gesch.    s');
+  console.log('Fall                  Zeilen | Fehler im Textbereich        | ganzes Blatt inkl. Rand | Seiten-  Scherung | Papierhelligkeit 2%..98%  | Zeilen-  | Tisch  | Brennw.  Zeit');
+  console.log('                              | rms %  größter %  rms px  gr. px | rms %  größter %        | verh.             | Foto      → Ergebnis      | hof %    | %      | gesch.    s');
   for (const fall of faelle) {
     if (nur && !fall.name.includes(nur)) continue;
     let m;
@@ -123,7 +127,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     alle.push(m);
     const z = (v, n = 3, b = 7) => v.toFixed(n).padStart(b);
     console.log(m.name.padEnd(22), String(m.zeilen).padStart(4), ' |', z(m.textRmsProzent), z(m.textMaxProzent, 3, 8), z(m.textRmsPx, 2, 8), z(m.textMaxPx, 2), '|', z(m.rmsProzent), z(m.maxProzent, 3, 8), '        |', z(m.seitenverhaeltnis, 2, 6) + ' %', z(m.scherung, 2, 6) + '°', ' |',
-      `${m.hellVor[0].toFixed(0)}..${m.hellVor[2].toFixed(0)}`.padStart(8), '→', `${m.hellNach[0].toFixed(0)}..${m.hellNach[2].toFixed(0)}`.padEnd(13), '|', z(m.hof, 2, 6), '  |', (fall.ohneBrennweite ? z(m.brennweite, 2, 6) : '     –'), z(m.dauer / 1000, 1, 6));
+      `${m.hellVor[0].toFixed(0)}..${m.hellVor[2].toFixed(0)}`.padStart(8), '→', `${m.hellNach[0].toFixed(0)}..${m.hellNach[2].toFixed(0)}`.padEnd(13), '|', z(m.hof, 2, 6), '  |', z(m.tisch, 1, 5), ' |', (fall.ohneBrennweite ? z(m.brennweite, 2, 6) : '     –'), z(m.dauer / 1000, 1, 6));
   }
   writeFileSync(path.join(aus, 'messung.json'), JSON.stringify(alle, null, 1));
   // Grenzen als Wächter gegen Rückschritte: Fehler im Textbereich (rms, % der Seitenbreite)

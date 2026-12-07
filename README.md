@@ -11,7 +11,7 @@ selbst gesetzten Seiten (`test/setzen.mjs` erzeugt sie, gespeichert werden sie n
 ## Stand 07.12.2026 (abends): Rechenkern steht, Oberfläche fehlt
 
 Der Rechenkern in `kern/` (JavaScript ohne fremde Pakete, läuft in Node und unverändert im Browser) entzerrt ohne
-jeden Handeingriff. Gemessen an zwölf selbst erzeugten Testfotos mit bekannter Wahrheit und am echten Foto.
+jeden Handeingriff. Gemessen an dreizehn selbst erzeugten Testfotos mit bekannter Wahrheit und an zwei echten Fotos.
 `index.html` ist noch der leere Platzhalter; `zeit.html` misst die Rechenzeit auf dem Gerät. Der Kern liegt seit
 07.12. auf dem Hauptzweig. Nächster Schritt: Einbau in die Übersetzungs-App (siehe „Einbau in eine andere App“).
 
@@ -91,11 +91,13 @@ ein Maßstab), in Prozent der Seitenbreite.
 | flach-schraeg (eben, 12 MP) | 85 | 0,045 % | 0,13 % | 0,37 % | −0,08 % | 211–233 → 230–234 | 0,0 % |
 | unscharf-verrauscht | 29 | 0,023 % | 0,12 % | 0,58 % | +0,02 % | 197–236 → 228–238 | +0,4 % |
 | nachgeschaerft (Handy schärft nach) | 28 | 0,034 % | 0,11 % | 0,36 % | 0,00 % | 202–235 → 228–238 | −0,7 % |
+| stoff-dunkel (dunkler gewebter Stoff, viel Untergrund) | 50 | 0,038 % | 0,09 % | 0,64 % | +0,05 % | 203–234 → 230–235 | +0,3 % |
 | harter-schatten | 22 | 0,029 % | 0,08 % | 0,19 % | +0,02 % | 159–235 → 229–237 | 0,0 % |
 | ohne-fotodaten (Brennweite unbekannt, 1,6-fach) | 35 | 0,050 % | 0,15 % | 0,46 % | −0,02 % | 200–234 → 230–235 | +0,1 % |
 | nah-beschnitten (Ausschnitt, Kamera unbekannt) | 23 | 0,284 % | 0,51 % | 0,80 % | −1,60 % | 159–233 → 229–234 | +0,3 % |
 
-Zeilenhof = Papier zwischen den Zeilen gegen leeres Papier im Ergebnis (0 = gleich hell).
+Zeilenhof = Papier zwischen den Zeilen gegen leeres Papier im Ergebnis (0 = gleich hell). Die Messung gibt
+zusätzlich aus, wie viel Prozent des Ergebnisbilds nicht Seite sind (Spalte Tisch).
 
 Bei bekannter Kamera liegt der Fehler im Textbereich bei 0,02–0,08 % der Seitenbreite (0,3–0,9 Ausgabepixel), der
 größte bei 0,22 %. Außerhalb des Textes ist die Seite nur fortgesetzt, dort bis 1,3 %. `npm test` bricht ab, wenn
@@ -116,7 +118,35 @@ und zurückgerechnet. Buchprofil 0,18 % rms (größter 0,49 %), Kegel 0,05 %, be
 
 Die Breitenprobe hat selbst etwa 0,9 % Messrauschen, sie unterscheidet die Varianten nicht mehr.
 
+### Zweites echtes Foto (ganze Seite 18, 1512 × 2016, schräg, dunkler Stoff, starkes Lichtgefälle)
+
+32 Zeilen, linker Rand über 28 Zeilen, Blöcke von 18 und 6 Zeilen, Brennweite geschätzt 1238 px, 3,1 s.
+Zeilenabstand im lateinischen Block 50,4 px (einzeln 49,8–51,0), linker Rand bei 25 Zeilen innerhalb 1 px,
+Grundlinien-Streuung 0,1–0,8 px.
+
+**Vergleich beider Fotos derselben Seite (einzige Prüfung an echten Fotos ohne Wahrheit, die bisher etwas fand):**
+
+| Größe, in Einheiten des lateinischen Zeilenabstands | Foto 1 (Ausschnitt) | Foto 2 (ganze Seite) |
+|---|---|---|
+| Zeilenabstand des deutschen Vorspanns | 0,893 | 0,841 |
+| Abstand Überschrift bis erste lateinische Zeile | 5,50 | 5,17 |
+| Breite der zweiten lateinischen Zeile | 25,97 | 25,54 |
+| Zeilenabstand des deutschen Absatzes unten | nicht im Bild | 0,873 |
+
+Die Breiten stimmen auf 1,6 % (bekannte Unsicherheit des Seitenverhältnisses). Der Bereich über dem lateinischen
+Block ist aber 6 % unterschiedlich hoch. In Foto 2 ist „Tempel von Jerusalem“ unten 1,4 % breiter als oben, der
+Zeilenabstand derselben Schrift unten aber 3,8 % größer: Indiz, dass der obere Bereich in Foto 2 etwa 4 % zu flach
+herauskommt (setzt gleichen Satz beider deutschen Absätze voraus). Eine vorgegebene Brennweite (1200–1700) ändert
+daran wenig. Vermutete Ursache: Nur Blöcke ab fünf Zeilen legen die Höhe fest; darüber und darunter trägt allein
+das Kameramodell, und die Seite ist wohl auch längs gebogen, was das Zylindermodell nicht kennt. Die künstlichen
+Fotos zeigen diesen Fehler nicht (dort eine Schrift, reine Zylinder- und Kegelflächen).
+
 ## Grenzen, die gemessen sind
+
+- **Höhe außerhalb des großen Textblocks: etwa 4 % unsicher** (siehe Vergleich oben). Für Texterkennung unerheblich,
+  für maßgetreue Scans der größte offene Punkt. Ansätze: Zeilenabstand auch kurzer Absätze nutzen, gleiche Schrift
+  über Absätze hinweg erkennen und koppeln, Biegung längs zulassen.
+- **Zeilennummern am Rand können angeschnitten werden**, wenn das Foto dort knapp endet (Foto 2 links).
 
 - **Beschnittene Fotos und Fotos ohne Fotodaten.** Die Brennweite schätzt der Kern selbst, wenn die Seite sie
   festlegt (senkrechter Rand plus zweiter Rand oder Block von mindestens 10 Zeilen): `ohne-fotodaten` trifft sie auf
@@ -138,6 +168,13 @@ Die Breitenprobe hat selbst etwa 0,9 % Messrauschen, sie unterscheidet die Varia
   Fließtext, sehr starke Wölbung mit verdecktem Falz, Objektivverzeichnung.
 
 ## Sackgassen und Lehren
+
+- Dunkler gewebter Stoff unter dem Buch: Nach der Helligkeitsnormierung sieht das Gewebe wie Schrift aus, am
+  zweiten echten Foto entstanden neun Scheinzeilen. Weil Text nie abgeschnitten wird, blieb der Tisch im Bild.
+  Jetzt verwirft der Zeilenfinder Zeilen, deren Untergrund unter 35 % der Papierhelligkeit liegt, und der Zuschnitt
+  richtet sich nur nach Text auf der Papierfläche. Der künstliche Fall `stoff-dunkel` löst den Fehler nicht aus
+  (auch im alten Stand nicht); geprüft ist die Korrektur nur am echten Foto. Ein heller gemusterter Tisch würde
+  vom Helligkeitskriterium nicht erfasst, dort hilft nur die zweite Regel.
 
 - Papierhelligkeit als Maximum je Feld: Handys schärfen nach und hellen das Papier neben den Buchstaben auf. Das
   Maximum greift genau diese Säume, die Textblöcke kamen 5–7 % zu dunkel heraus (graue Höfe). Die künstlichen Fotos

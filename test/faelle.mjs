@@ -49,6 +49,13 @@ export const faelle = [
     flaeche: { art: 'buch', tiefe: 0.1, laenge: 0.16, durchhang: 0.03, falz: 'links' },
     kamera: { nick: 14 * grad, gier: -3 * grad, roll: 1 * grad, abstand: 1.3 },
     licht: { ...warm } },
+  // Buch auf dunklem, gewebtem Stoff, viel Untergrund im Bild: der Stoff darf nicht als Text zählen.
+  // Achtung: Dieser künstliche Stoff löst den Fehler des echten Fotos (Scheinzeilen im Stoff, Tisch bleibt im Bild)
+  // nicht aus, auch nicht im alten Stand. Der Fall sichert nur ab, dass viel dunkler Untergrund nichts verdirbt.
+  { name: 'stoff-dunkel', seite: 'einspaltig', breite: B, hoehe: H, f: F, saat: 13, tisch: [20, 20, 23], tischMuster: true,
+    flaeche: { art: 'buch', tiefe: 0.09, laenge: 0.16, durchhang: 0.03, falz: 'links' },
+    kamera: { nick: 20 * grad, gier: 4 * grad, roll: -2 * grad, abstand: 1.75 },
+    licht: { ...warm } },
   // harter Schlagschatten quer über den Text
   { name: 'harter-schatten', seite: 'flatter', breite: B, hoehe: H, f: F, saat: 10,
     flaeche: { art: 'buch', tiefe: 0.08, laenge: 0.18, durchhang: 0.02, falz: 'rechts' },

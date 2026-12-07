@@ -106,7 +106,20 @@ export function entzerre(bild, opt = {}) {
   // Zuschnitt auf das Blatt: Tisch und Fotorand abschneiden, aber nie in den Text
   let ergebnis = opt.licht === false ? roh : licht.bild;
   if (opt.zuschnitt !== false) {
-    const t = { x0: (text.u0 - rahmen.u0) * ppe, x1: (text.u1 - rahmen.u0) * ppe, y0: (text.v0 - rahmen.v0) * ppe, y1: (text.v1 - rahmen.v0) * ppe };
+    let t = { x0: (text.u0 - rahmen.u0) * ppe, x1: (text.u1 - rahmen.u0) * ppe, y0: (text.v0 - rahmen.v0) * ppe, y1: (text.v1 - rahmen.v0) * ppe };
+    // Als Text, der im Bild bleiben muss, zählt nur, was auf dem Papier steht. Scheinzeilen auf Tisch oder Stoff
+    // dürfen den Zuschnitt nicht aufhalten.
+    {
+      const r = licht.raster, aufPapier = keime.filter(q => {
+        const X = Math.floor(q[0] / r.D), Y = Math.floor(q[1] / r.D);
+        for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) { const xx = X + dx, yy = Y + dy; if (xx >= 0 && yy >= 0 && xx < r.W && yy < r.H && r.papier[yy * r.W + xx]) return true; }
+        return false;
+      });
+      if (aufPapier.length >= 0.5 * keime.length && aufPapier.length < keime.length) {
+        const hx = aufPapier.map(q => q[0]), hy = aufPapier.map(q => q[1]), saum = 1.5 * xh * ppe;
+        t = { x0: Math.max(t.x0, Math.min(...hx) - saum), x1: Math.min(t.x1, Math.max(...hx) + saum), y0: Math.max(t.y0, Math.min(...hy) - saum), y1: Math.min(t.y1, Math.max(...hy) + saum) };
+      }
+    }
     const k = blattKasten(licht.raster, t, zeilenhoehe * ppe);
     if (k.x0 > 0 || k.y0 > 0 || k.x1 < W - 1 || k.y1 < H - 1) {
       ergebnis = schneide(ergebnis, k); roh = schneide(roh, k);

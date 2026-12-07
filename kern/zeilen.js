@@ -217,12 +217,22 @@ export function findeZeilen(bild, opt = {}) {
     const xa = kette[0].x0 - 0.5, xe = kette[kette.length - 1].x1 + 0.5, L = st.length - 1;
     // Zeile läuft aus dem Foto: ihr Ende (oder Anfang) ist kein Textrand
     const hl0 = kette[0].hl, hl1 = kette[kette.length - 1].hl;
+    // Helligkeit des Untergrunds an der Zeile (für die Frage: steht sie überhaupt auf Papier?)
+    const grund = median(st.map((c, k) => papier[Math.max(0, Math.min(h - 1, Math.round(yb[k]))) * w + Math.max(0, Math.min(w - 1, Math.round(xs[k])))]).filter((v, k) => gut[k]));
     zeilen.push({
-      basis, oben, xh: xh * fy, n: st.length,
+      basis, oben, xh: xh * fy, n: st.length, grund,
       anfangAmRand: xa < 1.5 * hl0, endeAmRand: xe > w - 1 - 1.5 * hl1,
       anfang: [zuX(xa), zuY(ref[0] + steig[0] * (xa - xs[0]))],
       ende: [zuX(xe), zuY(ref[L] + steig[L] * (xe - xs[L]))],
     });
+  }
+  // Scheinzeilen im Hintergrund verwerfen: Stoff, Tischmaserung oder Teppich ergeben nach der Normierung kurze
+  // „Zeilen“. Ihr Untergrund ist viel dunkler als das Papier, auf dem die Masse des Textes steht (auch im Schatten
+  // bleibt Papier über einem Drittel der Helligkeit).
+  if (zeilen.length) {
+    const alle = []; for (const z of zeilen) for (let k = 0; k < z.basis.length; k++) alle.push(z.grund);
+    const papierhell = median(alle);
+    for (let i = zeilen.length - 1; i >= 0; i--) if (zeilen[i].grund < 0.35 * papierhell) zeilen.splice(i, 1);
   }
   zeilen.sort((a, b) => a.anfang[1] - b.anfang[1]);
   return { zeilen, hBuchstabe: hMed * fy, arbeit: { w, h, fx, fy, schwelle }, tinte };
