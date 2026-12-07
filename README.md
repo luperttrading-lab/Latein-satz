@@ -14,7 +14,7 @@ Der Rechenkern in `kern/` (JavaScript ohne fremde Pakete, läuft in Node und unv
 jeden Handeingriff. Gemessen an zwölf selbst erzeugten Testfotos mit bekannter Wahrheit und am echten Foto.
 `index.html` ist noch der leere Platzhalter. Nächster Schritt nach dem Go des Nutzers: die Handy-Oberfläche.
 
-Ergebnisseite mit Bildern (privat, nur für den Nutzer): siehe Abschnitt „Ergebnisseiten“ unten.
+Ergebnisseite mit Bildern: siehe Abschnitt „Ergebnisseiten“ unten.
 
 ## Ziel
 
@@ -77,7 +77,7 @@ Zeilenhof = Papier zwischen den Zeilen gegen leeres Papier im Ergebnis (0 = glei
 
 Bei bekannter Kamera liegt der Fehler im Textbereich bei 0,02–0,08 % der Seitenbreite (0,3–0,9 Ausgabepixel), der
 größte bei 0,22 %. Außerhalb des Textes ist die Seite nur fortgesetzt, dort bis 1,3 %. `npm test` bricht ab, wenn
-ein Fall über 0,12 % (beschnitten: 0,4 %) kommt oder der Zeilenhof über 1,5 %. Rechenzeit in Node: 1–2 s bei 3 MP, 3–4 s bei 12 MP.
+ein Fall über 0,12 % (beschnitten: 0,4 %) kommt oder der Zeilenhof über 1,5 %. Rechenzeit in Node: 1–3 s bei 3 MP, 4–6 s bei 12 MP.
 
 Zusatzprobe (liegt nicht im Repo, weil echter Buchinhalt): das entzerrte echte Foto als flache Seite neu verbogen
 und zurückgerechnet. Buchprofil 0,18 % rms (größter 0,49 %), Kegel 0,05 %, beschnitten ohne Kameradaten 0,39 %.
@@ -86,7 +86,7 @@ und zurückgerechnet. Buchprofil 0,18 % rms (größter 0,49 %), Kegel 0,05 %, be
 
 | Merkmal | Probe von Hand (README alt) | Rechenkern ohne Handeingriff |
 |---|---|---|
-| Zeilenabstand lateinischer Block (18 Zeilen) | 97,9 px ± 0,5 bei doppeltem Maßstab | 48,8 px, einzelne Abstände 48,4–49,3 |
+| Zeilenabstand lateinischer Block (18 Zeilen) | 97,9 px ± 0,5 bei doppeltem Maßstab | 49,0 px, einzelne Abstände 48,6–50,2 |
 | linker Textrand | innerhalb 5 px (doppelter Maßstab) | innerhalb 2 px (eine Zeile 5 px) |
 | Grundlinie, Streuung | 0,8 px (doppelter Maßstab) | 0,1–0,6 px je Zeile |
 | Breite „templ“ (16 Stellen), unabhängige Probe | Streuung 0,9 % | Streuung 0,9–1,2 % (`test/musterwort.mjs`) |
@@ -147,7 +147,8 @@ Die Breitenprobe hat selbst etwa 0,9 % Messrauschen, sie unterscheidet die Varia
 
 ## Ergebnisseiten
 
-- Rechenkern und Messwerte, 07.12.2026: wird nach dem Veröffentlichen hier eingetragen.
+- Rechenkern und Messwerte, 07.12.2026: [Scan-App Rechenkern Messwerte](https://claude.ai/artifact/DG6usfApCWfQPYzoqf7p8m)
+  (privat, enthält das Foto der Buchseite).
 - Probe von Hand, 07.12.2026: [Seite 18 als Scan](https://claude.ai/artifact/LNrsEVvLb4fm4XaXPkVbuB).
 
 ## Die Probe von Hand (`probe/`, Python, nicht aufgeräumt)
