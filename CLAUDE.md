@@ -1,7 +1,10 @@
 # Latein-satz: Scan-App für Buchseiten
 
-Handy-App: Foto einer gewölbten Buchseite rein, gerade und gleichmäßig ausgeleuchtete Seite raus. Läuft im Browser
-unter https://luperttrading-lab.github.io/Latein-satz/ (GitHub Pages, Hauptzweig).
+Handy-App: Foto einer gewölbten Buchseite rein, gerade und gleichmäßig ausgeleuchtete Seite raus. Der Rechenkern
+(`kern/`, `scan.js`) steckt in der Übersetzungs-App „Latein Satz für Satz“ (Repo `luperttrading-lab/latein-seneca`).
+Unter https://luperttrading-lab.github.io/Latein-satz/ (GitHub Pages, Hauptzweig) liegt deren Offline-Fassung:
+`index.html`, `sw.js`, `manifest.webmanifest` und die Symbole sind Erzeugnisse aus latein-seneca – dort ändern,
+bauen, testen und hierher kopieren, nie hier von Hand.
 
 - Vor jeder Arbeit `README.md` lesen: Stand, Messwerte, Sackgassen und Bauplan stehen dort. Nach jedem Arbeitsschritt
   dort nachtragen, was gilt.

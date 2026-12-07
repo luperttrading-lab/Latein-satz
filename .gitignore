@@ -3,3 +3,8 @@ test/aus/
 *.jpg
 *.jpeg
 *.png
+
+# Symbole der Offline-App (Übersetzungs-App, kommt aus latein-seneca) – keine Fotos
+!/icon-192.png
+!/icon-512.png
+!/apple-touch-icon.png

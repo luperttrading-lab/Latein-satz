@@ -8,11 +8,21 @@ vorher in `fragen-allgemein`.
 nicht ins Repo, auch nicht als Testdaten. Der Nutzer lädt sein Foto in der Sitzung hoch; Testbilder im Repo nur aus
 selbst gesetzten Seiten (`test/setzen.mjs` erzeugt sie, gespeichert werden sie nicht).
 
+## Unter der Pages-Adresse: Offline-App „Latein Satz für Satz“ (seit 07.12.2026, Version 3.4)
+
+Entscheidung des Nutzers am 07.12.2026: Die Wurzel dieses Repos trägt die Offline-Fassung der Übersetzungs-App
+„Latein Satz für Satz“ – Lektionen aus der claude.ai-Fassung einfügen und ohne Netz Satz für Satz übersetzen. Gebaut wird
+sie **nicht hier**, sondern im Repo `luperttrading-lab/latein-seneca` (`node tools/baue_artefakt.mjs` → `artefakt/offline/`,
+Tests dort, `tests/webapp_rundgang.mjs`). Hierher kopiert werden nur die Erzeugnisse: `index.html` (alles eingebettet,
+nicht von Hand ändern), `manifest.webmanifest`, `sw.js` (Cache `latein-satz-app`, räumt nur eigene Caches) und die
+drei Symbole (in `.gitignore` ausdrücklich erlaubt). Der Scanner selbst steckt in der claude.ai-Fassung; ohne Claude
+nimmt die Offline-App keine Fotos an. `zeit.html` und der Rechenkern bleiben unverändert hier.
+
 ## Stand 07.12.2026 (abends): Rechenkern steht, Oberfläche fehlt
 
 Der Rechenkern in `kern/` (JavaScript ohne fremde Pakete, läuft in Node und unverändert im Browser) entzerrt ohne
 jeden Handeingriff. Gemessen an dreizehn selbst erzeugten Testfotos mit bekannter Wahrheit und an zwei echten Fotos.
-`index.html` ist noch der leere Platzhalter; `zeit.html` misst die Rechenzeit auf dem Gerät. Der Kern liegt seit
+`index.html` ist seit Version 3.4 die Offline-App (siehe oben); `zeit.html` misst die Rechenzeit auf dem Gerät. Der Kern liegt seit
 07.12. auf dem Hauptzweig. Nächster Schritt: Einbau in die Übersetzungs-App (siehe „Einbau in eine andere App“).
 
 Ergebnisseite mit Bildern: siehe Abschnitt „Ergebnisseiten“ unten.
