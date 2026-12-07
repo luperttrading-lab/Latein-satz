@@ -15,7 +15,9 @@ Entscheidung des Nutzers am 07.12.2026: Die Wurzel dieses Repos trägt die Offli
 sie **nicht hier**, sondern im Repo `luperttrading-lab/latein-seneca` (`node tools/baue_artefakt.mjs` → `artefakt/offline/`,
 Tests dort, `tests/webapp_rundgang.mjs`). Hierher kopiert werden nur die Erzeugnisse: `index.html` (alles eingebettet,
 nicht von Hand ändern), `manifest.webmanifest`, `sw.js` (Cache `latein-satz-app`, räumt nur eigene Caches) und die
-drei Symbole (seit 3.5 eigene: blau mit gelbem L) (in `.gitignore` ausdrücklich erlaubt). Der Scanner selbst steckt in der claude.ai-Fassung; ohne Claude
+drei Symbole (seit 3.5 eigene: blau mit gelbem L). Seit 3.6 liegt hier auch `lektionen.enc.json`: die Lektionen
+des Nutzers, mit seinem Passwort verschlüsselt (AES-GCM-256, Schlüssel aus PBKDF2-SHA-256 mit 600 000 Runden); die
+Offline-App holt und entschlüsselt sie. Klartext von Lehrbuchtexten kommt nie hierher (in `.gitignore` ausdrücklich erlaubt). Der Scanner selbst steckt in der claude.ai-Fassung; ohne Claude
 nimmt die Offline-App keine Fotos an. `zeit.html` und der Rechenkern bleiben unverändert hier.
 
 ## Stand 07.12.2026 (abends): Rechenkern steht, Oberfläche fehlt

@@ -9,6 +9,8 @@ bauen, testen und hierher kopieren, nie hier von Hand.
 - Vor jeder Arbeit `README.md` lesen: Stand, Messwerte, Sackgassen und Bauplan stehen dort. Nach jedem Arbeitsschritt
   dort nachtragen, was gilt.
 - Das Repo ist öffentlich. Fotos von Buchseiten und daraus gerechnete Bilder nie committen, auch nicht als Testdaten.
+  Lehrbuchtexte nur verschlüsselt: `lektionen.enc.json` (erzeugt mit `tools/lektionen_rueber.mjs` in latein-seneca,
+  Ablauf „Lektionen rüber“ in dessen CLAUDE.md). Nie Klartext von Lektionen hierher.
 - Reihenfolge: erst der Rechenkern ohne Handeingriff, mit Messwerten gegen bekannte Wahrheit, dann die Oberfläche.
   Vor großen Schritten das Go des Nutzers abwarten und die Kosten nennen.
 - Tests dürfen nicht dieselbe Annahme treffen wie der geprüfte Code: Testverbiegungen aus einem anderen Modell
