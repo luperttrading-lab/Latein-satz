@@ -8,14 +8,14 @@ vorher in `fragen-allgemein`.
 nicht ins Repo, auch nicht als Testdaten. Der Nutzer lädt sein Foto in der Sitzung hoch; Testbilder im Repo nur aus
 selbst gesetzten Seiten (`test/setzen.mjs` erzeugt sie, gespeichert werden sie nicht).
 
-## Unter der Pages-Adresse: Offline-App „Latein Satz für Satz“ (seit 07.12.2026, Version 3.4)
+## Unter der Pages-Adresse: Offline-App „Latein Satz für Satz“ (seit 07.12.2026, jetzt Version 3.5)
 
 Entscheidung des Nutzers am 07.12.2026: Die Wurzel dieses Repos trägt die Offline-Fassung der Übersetzungs-App
 „Latein Satz für Satz“ – Lektionen aus der claude.ai-Fassung einfügen und ohne Netz Satz für Satz übersetzen. Gebaut wird
 sie **nicht hier**, sondern im Repo `luperttrading-lab/latein-seneca` (`node tools/baue_artefakt.mjs` → `artefakt/offline/`,
 Tests dort, `tests/webapp_rundgang.mjs`). Hierher kopiert werden nur die Erzeugnisse: `index.html` (alles eingebettet,
 nicht von Hand ändern), `manifest.webmanifest`, `sw.js` (Cache `latein-satz-app`, räumt nur eigene Caches) und die
-drei Symbole (in `.gitignore` ausdrücklich erlaubt). Der Scanner selbst steckt in der claude.ai-Fassung; ohne Claude
+drei Symbole (seit 3.5 eigene: blau mit gelbem L) (in `.gitignore` ausdrücklich erlaubt). Der Scanner selbst steckt in der claude.ai-Fassung; ohne Claude
 nimmt die Offline-App keine Fotos an. `zeit.html` und der Rechenkern bleiben unverändert hier.
 
 ## Stand 07.12.2026 (abends): Rechenkern steht, Oberfläche fehlt
