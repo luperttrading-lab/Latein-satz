@@ -2,10 +2,12 @@
   "name": "latein-satz",
   "private": true,
   "type": "module",
+  "version": "1.0.0",
   "description": "Scan-App: Foto einer gewölbten Buchseite entzerren. Der Rechenkern in kern/ läuft unverändert im Browser; sharp wird nur für die Tests in Node gebraucht.",
   "scripts": {
     "seiten": "node test/setzen.mjs",
-    "test": "node test/kern-rein.mjs && node test/messen.mjs --pruefen"
+    "test": "node test/kern-rein.mjs && node tools/baue_scan.mjs --pruefen && node test/messen.mjs --pruefen",
+    "scan": "node tools/baue_scan.mjs && node test/scan-browser.mjs"
   },
   "devDependencies": {
     "sharp": "^0.33.5"

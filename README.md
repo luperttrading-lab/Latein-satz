@@ -55,7 +55,15 @@ als Rand.
 Die Übersetzungs-App „Latein Satz für Satz“ (Repo `luperttrading-lab/latein-seneca`, dort `UEBERGABE.md`) will den
 Kern in ihren Schritt „Neue Seite“ einbauen. Dafür gilt:
 
-- Einstieg: `entzerre(bild, opt)` aus `kern/entzerren.js`. `bild = {w, h, data}` mit RGBA wie `ImageData`.
+- **Fertig zum Einbinden: `scan.js`** (77 kB, ein gewöhnliches Skript, kein Modul, kein Nachladen, kein `eval`).
+  `const blob = await Scan.begradige(datei)` nimmt ein `File` oder `Blob` (JPEG, PNG, auch aus der Zwischenablage)
+  und gibt die begradigte Seite als JPEG-Blob zurück. Es liest die Brennweite aus den Fotodaten (nur bei 4:3),
+  rechnet im Web Worker über eine `blob:`-Adresse und weicht in den Hauptfaden aus, wenn Worker verboten sind.
+  `Scan.letzte` enthält die Diagnose des letzten Laufs. Gebaut mit `node tools/baue_scan.mjs` aus `kern/` und
+  `tools/scan-huelle.js`; `npm test` bricht ab, wenn `scan.js` nicht zum Kern passt. `node test/scan-browser.mjs`
+  prüft es im Browser unter strenger Inhaltsrichtlinie (mit Fotodaten, eingefügtes PNG, Worker verboten, leeres
+  Blatt). Nach jeder Änderung am Kern: neu bauen und die Datei in der anderen App ersetzen.
+- Wer den Kern direkt nimmt: `entzerre(bild, opt)` aus `kern/entzerren.js`. `bild = {w, h, data}` mit RGBA wie `ImageData`.
   `opt.brennweite` in Pixeln, wenn die Fotodaten sie hergeben, sonst weglassen. Ergebnis `{bild, karte, diag}`,
   `bild` wieder `{w, h, data}`.
 - Wirft `Error('Zu wenig Text gefunden …')`, wenn weniger als drei Zeilen erkannt werden. Die aufrufende App nimmt
@@ -63,7 +71,6 @@ Kern in ihren Schritt „Neue Seite“ einbauen. Dafür gilt:
 - `kern/` hat nur eigene Importe (`./x.js`), kein DOM, kein Node, und lässt sich zu einem Skript zusammenziehen
   (Importzeilen streichen, `export` entfernen, Reihenfolge: modell, bild, anpassen, zeilen, fein, licht, entzerren;
   63 kB). `node test/kern-rein.mjs` prüft genau das und läuft bei `npm test` mit.
-- Im Web Worker rechnen: `zeit-worker.js` ist das Muster (Puffer hin und zurück übergeben, nicht kopieren).
 - Rechenzeit im Browser, gemessen am 07.12.2026 mit `zeit.html` in Chromium auf dem Entwicklungsrechner, im Worker,
   je drei Läufe: 1512 × 2016 Pixel 2,8–3,1 s (davon Modell 1,4 s, Licht 0,8 s, Zeilen 0,3 s, Abtasten 0,2 s);
   3024 × 4032 Pixel 6,4–7,4 s. In Node dieselben Fotos 2,0 s und 5,5 s. Auf dem iPhone noch nicht gemessen:
