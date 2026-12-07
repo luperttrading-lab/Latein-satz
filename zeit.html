@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rechenzeit messen</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { margin: 0; padding: 16px; font: 17px/1.45 system-ui, -apple-system, sans-serif; max-width: 720px; margin-inline: auto; }
+  h1 { font-size: 22px; margin: 0 0 6px; }
+  p { margin: 0 0 12px; }
+  label { display: block; margin: 0 0 12px; }
+  select, input[type=file] { font: inherit; max-width: 100%; }
+  .knopf { display: block; padding: 14px; border: 2px dashed #888; border-radius: 10px; text-align: center; font-weight: 600; }
+  pre { white-space: pre-wrap; word-break: break-word; background: rgba(128,128,128,.15); padding: 12px; border-radius: 8px; font-size: 14px; min-height: 3em; }
+  img { max-width: 100%; height: auto; display: block; border: 1px solid #888; }
+</style>
+</head>
+<body>
+<h1>Rechenzeit der Entzerrung messen</h1>
+<p>Foto einer Buchseite wählen. Gerechnet wird auf diesem Gerät, das Foto verlässt es nicht.</p>
+<label>Lange Kante des Fotos vor dem Rechnen
+  <select id="kante">
+    <option value="2016" selected>2016 px (etwa 1500 × 2000)</option>
+    <option value="3024">3024 px</option>
+    <option value="4032">4032 px (volle 12 MP)</option>
+  </select>
+</label>
+<label class="knopf">Foto wählen
+  <input id="datei" type="file" accept="image/*" hidden>
+</label>
+<pre id="aus">Noch nichts gemessen.</pre>
+<img id="bild" alt="" hidden>
+<script type="module">
+const aus = document.getElementById('aus'), bildEl = document.getElementById('bild');
+const zeilen = [];
+const sag = (t) => { zeilen.push(t); aus.textContent = zeilen.join('\n'); };
+
+document.getElementById('datei').addEventListener('change', async (e) => {
+  const datei = e.target.files[0]; if (!datei) return;
+  zeilen.length = 0; bildEl.hidden = true;
+  sag(navigator.userAgent);
+  try {
+    const t0 = performance.now();
+    const quelle = await createImageBitmap(datei);
+    const kante = +document.getElementById('kante').value, m = Math.min(1, kante / Math.max(quelle.width, quelle.height));
+    const w = Math.round(quelle.width * m), h = Math.round(quelle.height * m);
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(quelle, 0, 0, w, h);
+    const daten = g.getImageData(0, 0, w, h);
+    sag(`Foto ${quelle.width} × ${quelle.height}, gerechnet mit ${w} × ${h}; Laden ${Math.round(performance.now() - t0)} ms`);
+    sag('rechnet …');
+    const arbeiter = new Worker('zeit-worker.js', { type: 'module' });
+    const t1 = performance.now();
+    const antwort = await new Promise((gut, schlecht) => {
+      arbeiter.onmessage = (n) => gut(n.data); arbeiter.onerror = (f) => schlecht(new Error(f.message || 'Worker startet nicht'));
+      arbeiter.postMessage({ w, h, puffer: daten.data.buffer }, [daten.data.buffer]);
+    });
+    arbeiter.terminate(); zeilen.pop();
+    if (!antwort.ok) { sag(`Fehler nach ${Math.round(antwort.ms)} ms: ${antwort.fehler}`); return; }
+    const z = antwort.diag.zeit;
+    sag(`entzerre(): ${(antwort.ms / 1000).toFixed(2)} s  (mit Hin- und Rückweg zum Worker ${((performance.now() - t1) / 1000).toFixed(2)} s)`);
+    sag(`davon Zeilen ${z.zeilen} ms, Modell ${z.modell} ms, Karte ${z.karte} ms, Abtasten ${z.abtasten} ms, Licht ${z.licht} ms`);
+    sag(`${antwort.diag.zeilen} Zeilen, Ränder ${antwort.diag.raender.join(' ') || 'keine'}, Blöcke ${antwort.diag.bloecke.join(' ') || 'keine'}, Ausgabe ${antwort.w} × ${antwort.h}`);
+    const t2 = performance.now();
+    const c2 = document.createElement('canvas'); c2.width = antwort.w; c2.height = antwort.h;
+    c2.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(antwort.puffer), antwort.w, antwort.h), 0, 0);
+    const blob = await new Promise((r) => c2.toBlob(r, 'image/jpeg', 0.9));
+    sag(`JPEG ${Math.round(blob.size / 1024)} kB in ${Math.round(performance.now() - t2)} ms`);
+    bildEl.src = URL.createObjectURL(blob); bildEl.hidden = false;
+  } catch (f) { sag('Fehler: ' + (f && f.message || f)); }
+});
+</script>
+</body>
+</html>

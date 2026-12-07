@@ -12,7 +12,8 @@ selbst gesetzten Seiten (`test/setzen.mjs` erzeugt sie, gespeichert werden sie n
 
 Der Rechenkern in `kern/` (JavaScript ohne fremde Pakete, läuft in Node und unverändert im Browser) entzerrt ohne
 jeden Handeingriff. Gemessen an zwölf selbst erzeugten Testfotos mit bekannter Wahrheit und am echten Foto.
-`index.html` ist noch der leere Platzhalter. Nächster Schritt nach dem Go des Nutzers: die Handy-Oberfläche.
+`index.html` ist noch der leere Platzhalter; `zeit.html` misst die Rechenzeit auf dem Gerät. Der Kern liegt seit
+07.12. auf dem Hauptzweig. Nächster Schritt: Einbau in die Übersetzungs-App (siehe „Einbau in eine andere App“).
 
 Ergebnisseite mit Bildern: siehe Abschnitt „Ergebnisseiten“ unten.
 
@@ -48,6 +49,27 @@ Was die Rechnung als Wissen über eine Druckseite benutzt (und wie stark es wirk
 3 und 4 gelten nicht überall, deshalb werden sie erst nach einer ersten Lösung gesucht (Ränder per Mehrheits-Gerade,
 Blöcke als Läufe gleichen Abstands) und robust gewichtet. Zeilen, die am Fotorand abgeschnitten sind, zählen nicht
 als Rand.
+
+## Einbau in eine andere App
+
+Die Übersetzungs-App „Latein Satz für Satz“ (Repo `luperttrading-lab/latein-seneca`, dort `UEBERGABE.md`) will den
+Kern in ihren Schritt „Neue Seite“ einbauen. Dafür gilt:
+
+- Einstieg: `entzerre(bild, opt)` aus `kern/entzerren.js`. `bild = {w, h, data}` mit RGBA wie `ImageData`.
+  `opt.brennweite` in Pixeln, wenn die Fotodaten sie hergeben, sonst weglassen. Ergebnis `{bild, karte, diag}`,
+  `bild` wieder `{w, h, data}`.
+- Wirft `Error('Zu wenig Text gefunden …')`, wenn weniger als drei Zeilen erkannt werden. Die aufrufende App nimmt
+  dann das Foto unverändert.
+- `kern/` hat nur eigene Importe (`./x.js`), kein DOM, kein Node, und lässt sich zu einem Skript zusammenziehen
+  (Importzeilen streichen, `export` entfernen, Reihenfolge: modell, bild, anpassen, zeilen, fein, licht, entzerren;
+  63 kB). `node test/kern-rein.mjs` prüft genau das und läuft bei `npm test` mit.
+- Im Web Worker rechnen: `zeit-worker.js` ist das Muster (Puffer hin und zurück übergeben, nicht kopieren).
+- Rechenzeit im Browser, gemessen am 07.12.2026 mit `zeit.html` in Chromium auf dem Entwicklungsrechner, im Worker,
+  je drei Läufe: 1512 × 2016 Pixel 2,8–3,1 s (davon Modell 1,4 s, Licht 0,8 s, Zeilen 0,3 s, Abtasten 0,2 s);
+  3024 × 4032 Pixel 6,4–7,4 s. In Node dieselben Fotos 2,0 s und 5,5 s. Auf dem iPhone noch nicht gemessen:
+  [zeit.html](https://luperttrading-lab.github.io/Latein-satz/zeit.html) dort öffnen, Foto wählen, Zeiten ablesen.
+- Fotos vor dem Rechnen nicht beschneiden und die Brennweite mitgeben (siehe „Grenzen“), sonst 1,6–2 % Fehler im
+  Seitenverhältnis.
 
 ## Messung gegen bekannte Wahrheit (`node test/setzen.mjs`, dann `npm test`)
 
@@ -138,7 +160,8 @@ Die Breitenprobe hat selbst etwa 0,9 % Messrauschen, sie unterscheidet die Varia
 
 1. ~~Rechenkern ohne Handeingriff, in JavaScript.~~ erledigt 07.12.
 2. ~~Prüfen mit selbst erzeugten Testfällen aus einem anderen Modell.~~ erledigt 07.12.
-3. Handy-Oberfläche in `index.html`: Foto aufnehmen oder wählen, Brennweite aus den Fotodaten lesen, rechnen
+3. Offen, Entscheidung des Nutzers: Die Übergabe der Übersetzungs-App empfiehlt, den Kern dort einzubauen statt
+   hier eine eigene Oberfläche zu bauen. Falls doch hier: Handy-Oberfläche in `index.html`: Foto aufnehmen oder wählen, Brennweite aus den Fotodaten lesen, rechnen
    (in einem Web Worker, damit die Seite bedienbar bleibt), Ergebnis zeigen, Zuschnitt nachstellen, speichern und
    teilen. Zuerst fürs Handy, Skill „app-update-iphone“ für die Auslieferung.
 4. Echte Fotos nachziehen, sobald der Nutzer welche hat: Doppelseite, Schatten, Unschärfe. Offene Idee für
