@@ -15,6 +15,9 @@ bauen, testen und hierher kopieren, nie hier von Hand.
   Vor großen Schritten das Go des Nutzers abwarten und die Kosten nennen.
 - Tests dürfen nicht dieselbe Annahme treffen wie der geprüfte Code: Testverbiegungen aus einem anderen Modell
   erzeugen als dem, das der Löser anpasst.
+- Hintergrund-Aufträge (geplante Aufgabe „Latein: Hintergrund-Aufträge“, feste Arbeitssitzung mit diesem Repo als
+  Quelle): Ablauf steht in der CLAUDE.md von latein-seneca. Dabei wird nur `lektionen.enc.json` geändert und direkt auf
+  `main` gepusht; README dafür weder lesen noch nachtragen, kein Go abwarten.
 - Farben: Papier- und Druckfarben belassen, Licht nur angleichen. Kein Weißziehen als Standard.
 - Oberfläche zuerst fürs Handy auslegen.
 - Jede genannte Internetadresse als klickbaren Markdown-Link ausgeben.
