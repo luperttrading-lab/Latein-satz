@@ -8,7 +8,7 @@ vorher in `fragen-allgemein`.
 nicht ins Repo, auch nicht als Testdaten. Der Nutzer lädt sein Foto in der Sitzung hoch; Testbilder im Repo nur aus
 selbst gesetzten Seiten (`test/setzen.mjs` erzeugt sie, gespeichert werden sie nicht).
 
-## Unter der Pages-Adresse: Offline-App „Latein Satz für Satz“ (seit 07.12.2026, jetzt Version 3.5)
+## Unter der Pages-Adresse: Offline-App „Latein Satz für Satz“ (seit 07.12.2026)
 
 Entscheidung des Nutzers am 07.12.2026: Die Wurzel dieses Repos trägt die Offline-Fassung der Übersetzungs-App
 „Latein Satz für Satz“ – Lektionen aus der claude.ai-Fassung einfügen und ohne Netz Satz für Satz übersetzen. Gebaut wird
@@ -19,7 +19,13 @@ drei Symbole (seit 3.5 eigene: blau mit gelbem L). Seit 3.6 liegt hier auch `lek
 des Nutzers, mit seinem Passwort verschlüsselt (AES-GCM-256, Schlüssel aus PBKDF2-SHA-256 mit 600 000 Runden); die
 Offline-App holt und entschlüsselt sie. Klartext von Lehrbuchtexten kommt nie hierher (in `.gitignore` ausdrücklich erlaubt). Der Scanner selbst steckt in der claude.ai-Fassung; ohne Claude
 nimmt die Offline-App keine Fotos an. `zeit.html` und der Rechenkern bleiben unverändert hier.
-Stand Offline-App: 3.17 (nur claude.ai-Fassung geändert: Löschknöpfe und Liste „In der Web App“; 3.16: gleich heißt jetzt: gleicher Titel und gleiche Buchstaben; `lektionen.enc.json`: Einträge tragen ab jetzt eine Marke der Seite, eine erneut abgeschickte Seite ersetzt den alten Eintrag; der verwaiste Eintrag von Lektion 18 aus dem ersten Auftrag ist entfernt; 3.15: dieselbe Seite aus zwei Aufträgen erscheint nur einmal, ein Doppel auf dem Gerät wird beim Holen aufgeräumt, entfernte Lektionen kommen beim Öffnen nicht zurück, „Entfernte wieder holen“; 3.14: Anleitung bei leerer Bibliothek nennt den Hintergrund-Weg, alte Hol-Meldung bleibt nach dem Entfernen nicht stehen, Lösch-Knöpfe nach dem ersten Tipp rot; 3.13: nur claude.ai-Fassung: Hintergrund-Anstoß über die feste Arbeitssitzung; 3.12: Lektionen aus Hintergrund-Aufträgen kommen von selbst: Eine Claude-Code-Sitzung analysiert die in claude.ai abgeschickte Seite und legt sie verschlüsselt in `lektionen.enc.json`; neue Einträge tragen einen Umschlag `kiv`/`k` – Passwort → Zufallsschlüssel → Lektion; 3.11: nur claude.ai-Fassung: unterbrochene Analyse geht beim Öffnen von selbst weiter; 3.10: Änderungen nur in der Werkstatt der claude.ai-Fassung: gespeichertes Foto neu erkennen samt Begradigen, Seite verwerfen, Bildschirm wach während der Analyse; 3.9: Schritte übersetzen nicht mehr vorab).
+Stand Offline-App: 4.0 (01.01.2027). Neuer Lernweg in drei Stationen (Lesen, Verstehen, Übersetzen Teil für Teil) mit Vergleich,
+Vokabeln in wachsenden Abständen, Lesefassung und Lorbeerkranz. Lektionen von vor 4.0 laufen weiter; eine neu analysierte
+Fassung derselben Seite ersetzt beim Holen die alte und nimmt die eigenen Übersetzungen mit. Der Verlauf aller Fassungen
+steht in der README von `luperttrading-lab/latein-seneca`.
+In `lektionen.enc.json` trägt jeder Eintrag aus einem Hintergrund-Auftrag einen Umschlag `kiv`/`k` (Passwort →
+Zufallsschlüssel → Lektion) und seit 3.16 eine `marke` der Seite: Dieselbe Seite noch einmal analysiert ersetzt den alten
+Eintrag. Einträge ohne Marke bleiben stehen; die App zeigt dieselbe Seite trotzdem nur einmal.
 
 ## Stand 07.12.2026 (abends): Rechenkern steht, Oberfläche fehlt
 
