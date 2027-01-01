@@ -19,7 +19,7 @@ drei Symbole (seit 3.5 eigene: blau mit gelbem L). Seit 3.6 liegt hier auch `lek
 des Nutzers, mit seinem Passwort verschlüsselt (AES-GCM-256, Schlüssel aus PBKDF2-SHA-256 mit 600 000 Runden); die
 Offline-App holt und entschlüsselt sie. Klartext von Lehrbuchtexten kommt nie hierher (in `.gitignore` ausdrücklich erlaubt). Der Scanner selbst steckt in der claude.ai-Fassung; ohne Claude
 nimmt die Offline-App keine Fotos an. `zeit.html` und der Rechenkern bleiben unverändert hier.
-Stand Offline-App: 4.0 (01.01.2027). Neuer Lernweg in drei Stationen (Lesen, Verstehen, Übersetzen Teil für Teil) mit Vergleich,
+Stand Offline-App: 4.1 (01.01.2027; neu gegenüber 4.0: Der Hinweis auf alte Lektionen hat einen Knopf nach claude.ai). Neuer Lernweg in drei Stationen (Lesen, Verstehen, Übersetzen Teil für Teil) mit Vergleich,
 Vokabeln in wachsenden Abständen, Lesefassung und Lorbeerkranz. Lektionen von vor 4.0 laufen weiter; eine neu analysierte
 Fassung derselben Seite ersetzt beim Holen die alte und nimmt die eigenen Übersetzungen mit. Der Verlauf aller Fassungen
 steht in der README von `luperttrading-lab/latein-seneca`.
