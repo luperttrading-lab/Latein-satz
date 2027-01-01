@@ -585,7 +585,7 @@ h3 { font-size: 17px; margin: 18px 0 6px; }
 </style>
 <title>Latein Satz für Satz</title>
 <script>
-const APP_VERSION = '4.1';          // bei JEDER Änderung hochzählen
+const APP_VERSION = '4.2';          // bei JEDER Änderung hochzählen
 window.APP_KONFIG = {"name":"Latein Satz für Satz","start":"bibliothek","beispiel":false,"eingebaut":false,"speicher":"latein","webapp":true,"artefakt":"https://claude.ai/artifact/DbHCWFFm1iCh3JLk5m7Nzz"};
 </script>
 </head>
@@ -4281,12 +4281,14 @@ function renderNeu() {
       <div class="knoepfe" style="margin-top:12px"><button class="${KONFIG.webapp ? 'btn2' : 'btn'}" data-act="importieren">${KONFIG.webapp ? 'Eingefügten Text übernehmen' : 'Übernehmen'}</button></div></div>`;
 }
 
+// Ohne Text zeigt der Reiter „Text“ ersatzweise die Bibliothek: Wer wissen will, ob sie zu sehen ist, fragt hier, nicht stand.tab
+const bibliothekOffen = () => stand.tab === 'bibliothek' || (stand.tab === 'text' && !TEXT);
 function render() {
   if (!geladen) { $('haupt').innerHTML = '<p class="lade">Dein Stand wird geladen …</p>'; return; }
   const imText = stand.tab === 'text' && !!TEXT;
   $('autor').textContent = imText ? (TEXT.autor || '') : KONFIG.name;
   $('schrift').textContent = imText ? TEXT.titel : '';
-  const reiter = stand.tab === 'neu' || (stand.tab === 'text' && !TEXT) ? 'bibliothek' : stand.tab;
+  const reiter = stand.tab === 'neu' || bibliothekOffen() ? 'bibliothek' : stand.tab;
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('an', b.dataset.tab === reiter));
   if (reiter !== 'vokabeln' && !imText) setzeLeiste();   // die Knopfleiste gehört zu Satz und Abfrage
   if (stand.tab === 'methode') renderMethode();
@@ -4876,8 +4878,7 @@ async function stosseAn(id, start = hgStart()) {
     return `Der Start hat nicht geklappt (${c || 'unbekannt'}).` + rest;
   }
 }
-// Stand der Aufträge holen. Eine gestörte Abfrage darf nicht wie eine leere Bibliothek aussehen (Fehler bis 4.0: Die Karte
-// fehlte ohne ein Wort, und es gab keinen zweiten Versuch). Darum: melden, was los ist, weiter versuchen, und zusätzlich
+// Stand der Aufträge holen. Eine gestörte Abfrage darf nicht wie eine leere Bibliothek aussehen. Darum: melden, was los ist, weiter versuchen, und zusätzlich
 // beim Konto mithören – eine leere Antwort aus dem Zwischenspeicher (fromCache) ist keine Auskunft.
 let hgLage = 'laedt', hgVersuch = 0, hgHoert = null, hgGrund = '';   // Lage: laedt | da | fehler; Grund: steht klein in der Meldung
 function nimmAuftraege(q) {
@@ -4890,7 +4891,7 @@ function nimmAuftraege(q) {
   const alt = JSON.parse(vorher), neuFertig = auftraege.filter(a => a.status === 'fertig' && !alt.some(v => v[0] === a.id && v[1] === 'fertig'));
   if (alt.length) for (const a of neuFertig) a.gesehen = Date.now();
   for (const a of auftraege) a.gesehen ||= gesehen.get(a.id);
-  if ((vorher !== bild(auftraege) || lage !== hgLage) && stand.tab === 'bibliothek') renderBeimSchreiben();
+  if ((vorher !== bild(auftraege) || lage !== hgLage) && bibliothekOffen()) renderBeimSchreiben();
   if (neuFertig.length && alt.length) showInfo(`„${neuFertig[0].werk || 'Neue Seite'}“ ist fertig und liegt in der Web App.`, 6);
   frischeKarten();
   return !unbestaetigt;
@@ -4909,7 +4910,7 @@ async function ladeAuftraege() {
   clearTimeout(uhr);
   hgLaedt = false;
   if (!(q && nimmAuftraege(q)) && hgLage !== 'da') {
-    if (++hgVersuch >= 2 && hgLage !== 'fehler') { hgLage = 'fehler'; if (stand.tab === 'bibliothek') renderBeimSchreiben(); }
+    if (++hgVersuch >= 2 && hgLage !== 'fehler') { hgLage = 'fehler'; if (bibliothekOffen()) renderBeimSchreiben(); }
     clearTimeout(hgTimer);
     hgTimer = setTimeout(ladeAuftraege, Math.min(30000, 1000 * 2 ** hgVersuch));
     return;
@@ -4982,7 +4983,7 @@ function frischeKarten() {
 // Ein Tipp führt zur Karte. Zwei Minuten nach „fertig“ verschwindet sie.
 function frischeLeiste() {
   let l = $('hgleiste');
-  const a = stand.tab === 'bibliothek' ? null
+  const a = bibliothekOffen() ? null
     : auftraege.find(x => x.status === 'wartet' || x.status === 'laeuft') || auftraege.find(x => x.gesehen && Date.now() - x.gesehen < 120000);
   if (!a) { if (l) l.hidden = true; return; }
   if (!l) {
